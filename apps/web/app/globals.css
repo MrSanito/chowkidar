@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f6f5f1;
+  --card: #ffffff;
+  --border: #e4e1d8;
+  --border-strong: #d5d1c6;
+  --ink: #1b1b18;
+  --muted: #5f5e58;
+  --accent: #1f5f4a;
+  --accent-hover: #184d3b;
+  --accent-soft: #e6f0ec;
+  --danger: #b42318;
+  --danger-soft: #fef3f2;
+  --warning: #b54708;
+  --warning-soft: #fffaeb;
+  --radius-card: 14px;
+  --radius-input: 10px;
+  --radius-pill: 22px;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Put reusable component classes in @layer components so Tailwind utilities (md:hidden, w-auto, etc.) override them properly */
+@layer components {
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: var(--radius-input);
+    background-color: var(--accent);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 150ms ease, opacity 150ms ease;
+    cursor: pointer;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--accent-hover);
+  }
+  .btn-primary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .btn-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: var(--radius-input);
+    background-color: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 150ms ease, border-color 150ms ease;
+    cursor: pointer;
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: #faf9f6;
+    border-color: var(--border-strong);
+  }
+  .btn-secondary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .btn-secondary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-input);
+    background-color: transparent;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 150ms ease;
+    cursor: pointer;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background-color: rgba(27, 27, 24, 0.06);
+  }
+  .btn-ghost:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .btn-destructive {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: var(--radius-input);
+    background-color: var(--danger);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    transition: opacity 150ms ease;
+    cursor: pointer;
+  }
+  .btn-destructive:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+  .btn-destructive:focus-visible {
+    outline: 2px solid var(--danger);
+    outline-offset: 2px;
+  }
+
+  .surface-card {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+
+  .field-input {
+    width: 100%;
+    min-height: 44px;
+    border-radius: var(--radius-input);
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    color: var(--ink);
+    padding: 0 0.875rem;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .field-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(31, 95, 74, 0.16);
+  }
+}

@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TokenStatus {
+  active
+  invalid
+}
+
+enum PageStatus {
+  active
+  needs_reconnect
+}
+
+enum PostStatus {
+  draft
+  uploading
+  ready
+  scheduled
+  posting
+  posted
+  partial
+  failed
+}
+
+enum ChannelType {
+  facebook
+  instagram
+  story
+}
+
+enum ChannelStatus {
+  off
+  pending
+  posted
+  failed
+}
+
+enum ActivityType {
+  upload
+  post
+  schedule
+  edit
+  delete
+  restore
+  page
+  settings
+}
+
+model User {
+  id                    String        @id @default(cuid())
+  metaUserId            String        @unique
+  name                  String
+  longLivedUserTokenEnc String
+  tokenStatus           TokenStatus   @default(active)
+  lastLoginAt           DateTime      @default(now())
+  createdAt             DateTime      @default(now())
+  pages                 Page[]
+  posts                 Post[]
+  activityLogs          ActivityLog[]
+}
+
+model Page {
+  id           String        @id @default(cuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fbPageId     String
+  name         String
+  pageTokenEnc String
+  igUserId     String?
+  igUsername   String?
+  avatarUrl    String?
+  note         String?
+  archived     Boolean       @default(false)
+  status       PageStatus    @default(active)
+  lastSyncedAt DateTime      @default(now())
+  posts        Post[]
+  channels     PostChannel[]
+  activityLogs ActivityLog[]
+
+  @@unique([userId, fbPageId])
+  @@index([userId, archived])
+}
+
+model Post {
+  id           String        @id @default(cuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pageId       String
+  page         Page          @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  caption      String        @default("")
+  album        String        @default("")
+  location     String?
+  peopleTags   String[]      @default([])
+  // [{ id, url, thumbUrl, type: "image"|"video", width, height, sizeBytes, hash, altText?, isCover? }]
+  media        Json          @default("[]")
+  takenOn      DateTime      @db.Date
+  status       PostStatus    @default(ready)
+  scheduledAt  DateTime?
+  createdAt    DateTime      @default(now())
+  deletedAt    DateTime?
+  channels     PostChannel[]
+  activityLogs ActivityLog[]
+
+  @@index([userId, takenOn, deletedAt])
+  @@index([pageId, deletedAt])
+}
+
+model PostChannel {
+  id         String        @id @default(cuid())
+  postId     String
+  post       Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  pageId     String?
+  page       Page?         @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  channel    ChannelType
+  status     ChannelStatus @default(off)
+  externalId String?
+  error      String?
+  postedAt   DateTime?
+
+  @@unique([postId, channel])
+  @@index([pageId])
+}
+
+model ActivityLog {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      ActivityType
+  postId    String?
+  post      Post?        @relation(fields: [postId], references: [id], onDelete: SetNull)
+  pageId    String?
+  page      Page?        @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  message   String
+  createdAt DateTime     @default(now())
+
+  @@index([userId, createdAt])
+  @@index([postId])
+  @@index([pageId])
+}
