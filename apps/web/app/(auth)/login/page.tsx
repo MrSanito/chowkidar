@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const ERROR_MESSAGES: Record<string, string> = {
   oauth_cancelled: "Facebook login cancel ho gaya.",
   invalid_state: "Invalid ya expired login state. Dobara try karo.",
@@ -49,6 +51,22 @@ export default async function LoginPage({
         <p className="mt-4 text-center text-[12px] text-[var(--muted)]">
           Tokens stay encrypted at rest (AES-256-GCM).
         </p>
+
+        <div className="mt-5 flex items-center justify-center gap-3 border-t border-[var(--border)] pt-4 text-[12px] text-[var(--muted)]">
+          <Link
+            href="/privacy"
+            className="hover:text-[var(--ink)] hover:underline hover:underline-offset-4"
+          >
+            Privacy Policy
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link
+            href="/data-deletion"
+            className="hover:text-[var(--ink)] hover:underline hover:underline-offset-4"
+          >
+            Data Deletion
+          </Link>
+        </div>
       </div>
     </main>
   );

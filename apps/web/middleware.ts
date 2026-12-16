@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/features/auth/lib/session";
 
-const PUBLIC_PATHS = ["/login", "/api/auth/", "/api/jobs/"];
+const PUBLIC_PATHS = ["/login", "/privacy", "/data-deletion", "/api/auth/", "/api/jobs/"];
 
 function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some((prefix) =>

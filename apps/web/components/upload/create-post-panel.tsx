@@ -4,13 +4,16 @@ import * as React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CalendarClock,
+  Check,
   ChevronRight,
+  CloudUpload,
   ImagePlus,
   Loader2,
   MapPin,
   MoreHorizontal,
   Plus,
   RefreshCw,
+  Send,
   Smile,
   Users,
   X,
@@ -160,23 +163,27 @@ export function CreatePostPanel() {
     resetComposer();
   }, [resetComposer]);
 
-  // Escape key triggers discard confirmation when panel is open
+  // Escape key closes/minimizes while uploading or saving, otherwise confirms discard for edits
   React.useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !showDiscardConfirm) {
         e.preventDefault();
-        requestClose();
+        if (isSubmitting || items.some((i) => i.status === "uploading" || i.status === "pending")) {
+          closeComposer();
+        } else {
+          requestClose();
+        }
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, showDiscardConfirm, requestClose]);
+  }, [isOpen, showDiscardConfirm, isSubmitting, items, closeComposer, requestClose]);
 
   const uploadSingle = React.useCallback(
     async (item: UploadItem) => {
       if (!item.file) return;
-      updateItem(item.id, { status: "uploading", progress: 25, error: undefined });
+      updateItem(item.id, { status: "uploading", progress: 8, error: undefined });
       try {
         const formData = new FormData();
         formData.append("file", item.file);
@@ -191,7 +198,7 @@ export function CreatePostPanel() {
           xhr.open("POST", "/api/upload");
           xhr.upload.onprogress = (ev) => {
             if (ev.lengthComputable) {
-              const pct = Math.max(10, Math.min(95, Math.round((ev.loaded / ev.total) * 100)));
+              const pct = Math.max(8, Math.min(92, Math.round((ev.loaded / ev.total) * 100)));
               updateItem(item.id, { progress: pct });
             }
           };
@@ -374,19 +381,44 @@ export function CreatePostPanel() {
 
   const uploadingCount = items.filter((i) => i.status === "uploading" || i.status === "pending").length;
   const doneCount = items.filter((i) => i.status === "done").length;
+  const overallProgress =
+    items.length === 0
+      ? 0
+      : Math.round(
+          items.reduce((sum, it) => {
+            if (it.status === "done") return sum + 100;
+            if (it.status === "uploading") return sum + it.progress;
+            return sum;
+          }, 0) / items.length
+        );
+  const allProcessingServer =
+    uploadingCount > 0 &&
+    items
+      .filter((i) => i.status === "uploading" || i.status === "pending")
+      .every((i) => i.status === "uploading" && i.progress >= 92);
 
   if (!isOpen) {
-    if (items.length === 0) return null;
+    if (items.length === 0 && !isSubmitting) return null;
     return (
       <button
         type="button"
         onClick={() => openComposer()}
-        className="fixed bottom-20 right-4 z-50 flex items-center gap-2.5 rounded-full border border-[var(--border)] bg-[var(--ink)] px-4 py-2.5 text-[13px] font-medium text-white shadow-xl md:bottom-6 md:right-6"
+        className="fixed bottom-20 right-4 z-50 flex items-center gap-2.5 rounded-full border border-[var(--border)] bg-[var(--ink)] px-4 py-2.5 text-[13px] font-medium text-white shadow-xl transition hover:scale-[1.02] md:bottom-6 md:right-6"
       >
-        <span className="h-2 w-2 animate-pulse rounded-full bg-[#4ADE80]" />
-        {uploadingCount > 0
-          ? `${doneCount} of ${items.length} uploaded`
-          : `${items.length} draft photos ready`}
+        {isSubmitting || uploadingCount > 0 ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#4ADE80]" />
+        ) : (
+          <span className="h-2 w-2 animate-pulse rounded-full bg-[#4ADE80]" />
+        )}
+        {isSubmitting
+          ? saveOnly
+            ? "Saving batch..."
+            : scheduledAt
+              ? "Scheduling post..."
+              : "Publishing post..."
+          : uploadingCount > 0
+            ? `Uploading ${doneCount}/${items.length} · ${overallProgress}%`
+            : `${items.length} draft photos ready`}
       </button>
     );
   }
@@ -398,25 +430,37 @@ export function CreatePostPanel() {
   const hasContent = caption.trim().length > 0 || items.length > 0;
   const visibleThumbs = items.slice(0, 4);
   const extraThumbCount = Math.max(0, items.length - 4);
+  const ringCircumference = 2 * Math.PI * 15;
+
+  const submitLabel = saveOnly
+    ? "Saving batch..."
+    : scheduledAt
+      ? "Scheduling post..."
+      : "Publishing post...";
+  const submitHint = saveOnly
+    ? "Storing your photos and caption safely"
+    : scheduledAt
+      ? "Setting up your scheduled publish time"
+      : "Uploading and sending to your connected page";
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-0 backdrop-blur-[1px] sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Create post"
-      onMouseDown={(e) => {
+      onPointerDown={(e) => {
         startedOnBackdropRef.current = e.target === e.currentTarget;
       }}
       onClick={(e) => {
         if (startedOnBackdropRef.current && e.target === e.currentTarget) {
-          requestClose();
+          closeComposer();
         }
         startedOnBackdropRef.current = false;
       }}
     >
       <div
-        className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--bg)] shadow-2xl sm:h-[min(820px,calc(100vh-2rem))] sm:max-w-[1060px] sm:rounded-[20px] sm:border sm:border-[var(--border)] md:grid md:grid-cols-[440px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]"
+        className="animate-modal-in relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--bg)] shadow-2xl sm:h-[min(820px,calc(100vh-2rem))] sm:max-w-[1060px] sm:rounded-[20px] sm:border sm:border-[var(--border)] md:grid md:grid-cols-[440px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]"
         onDragOver={(e) => {
           e.preventDefault();
           setIsDragging(true);
@@ -430,6 +474,57 @@ export function CreatePostPanel() {
           }
         }}
       >
+        {/* Top live progress bar spanning modal width */}
+        {(uploadingCount > 0 || isSubmitting) && (
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-40 h-1 overflow-hidden bg-[var(--accent-soft)]">
+            {isSubmitting || allProcessingServer ? (
+              <div className="animate-progress-indeterminate h-full rounded-full bg-[var(--accent)]" />
+            ) : (
+              <div
+                className="relative h-full overflow-hidden rounded-r-full bg-[var(--accent)] transition-[width] duration-300 ease-out"
+                style={{ width: `${Math.max(6, overallProgress)}%` }}
+              >
+                <div className="animate-upload-shimmer absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Full-modal saving / publishing overlay (backdrop outside remains clickable to minimize) */}
+        {isSubmitting && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="animate-overlay-in absolute inset-0 z-30 flex items-center justify-center bg-bg/85 px-6 backdrop-blur-[3px]"
+          >
+            <div className="surface-card flex w-full max-w-sm flex-col items-center p-7 text-center shadow-xl">
+              <div className="relative flex h-16 w-16 items-center justify-center">
+                <span className="absolute inset-0 rounded-full border-[3px] border-[var(--accent-soft)]" />
+                <span className="absolute inset-0 animate-spin rounded-full border-[3px] border-transparent border-t-[var(--accent)] border-r-[var(--accent)]/40" />
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+                  {saveOnly ? (
+                    <CloudUpload className="h-5 w-5 animate-pulse" />
+                  ) : scheduledAt ? (
+                    <CalendarClock className="h-5 w-5 animate-pulse" />
+                  ) : (
+                    <Send className="h-5 w-5 animate-pulse" />
+                  )}
+                </span>
+              </div>
+
+              <h3 className="mt-4 text-[17px] font-semibold text-[var(--ink)]">{submitLabel}</h3>
+              <p className="mt-1 text-[13px] leading-relaxed text-[var(--muted)]">{submitHint}</p>
+
+              <div className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--accent-soft)]">
+                <div className="animate-progress-indeterminate h-full rounded-full bg-[var(--accent)]" />
+              </div>
+
+              <p className="mt-3.5 text-[11px] text-[var(--muted)]">
+                Click outside to keep working in the background
+              </p>
+            </div>
+          </div>
+        )}
         {/* Mobile Tabs */}
         <div className="flex shrink-0 border-b border-[var(--border)] bg-white md:hidden">
           <button
@@ -690,6 +785,38 @@ export function CreatePostPanel() {
                 }}
               />
 
+              {uploadingCount > 0 && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="mb-3 rounded-[12px] border border-[#b7d9cc] bg-accent-soft/70 p-3"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[12px]">
+                    <span className="flex items-center gap-2 font-medium text-[var(--accent)]">
+                      <CloudUpload className="h-4 w-4 shrink-0 animate-pulse" />
+                      {allProcessingServer
+                        ? "Processing on server..."
+                        : `Uploading ${doneCount} of ${items.length} photos...`}
+                    </span>
+                    <span className="tabular-nums font-semibold text-[var(--ink)]">
+                      {overallProgress}%
+                    </span>
+                  </div>
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/80">
+                    {allProcessingServer ? (
+                      <div className="animate-progress-indeterminate h-full rounded-full bg-[var(--accent)]" />
+                    ) : (
+                      <div
+                        className="relative h-full overflow-hidden rounded-full bg-[var(--accent)] transition-[width] duration-300 ease-out"
+                        style={{ width: `${Math.max(6, overallProgress)}%` }}
+                      >
+                        <div className="animate-upload-shimmer absolute inset-0 bg-gradient-to-r from-transparent via-white/45 to-transparent" />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {items.length === 0 ? (
                 <button
                   type="button"
@@ -710,40 +837,97 @@ export function CreatePostPanel() {
                 </button>
               ) : (
                 <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                  {visibleThumbs.map((item) => (
-                    <div
-                      key={item.id}
-                      className="relative h-[74px] w-[74px] shrink-0 overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--bg)]"
-                    >
-                      <img src={item.previewUrl} alt="" className="h-full w-full object-cover" />
-                      <button
-                        type="button"
-                        aria-label="Remove photo"
-                        onClick={() => removeItem(item.id)}
-                        className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--ink)]/85 text-white hover:bg-[var(--ink)]"
+                  {visibleThumbs.map((item) => {
+                    const isUploading = item.status === "uploading" || item.status === "pending";
+                    const pct = item.status === "pending" ? 0 : item.progress;
+                    const strokeOffset = ringCircumference * (1 - pct / 100);
+                    return (
+                      <div
+                        key={item.id}
+                        className="relative h-[74px] w-[74px] shrink-0 overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--bg)]"
                       >
-                        <X className="h-3 w-3" />
-                      </button>
-                      {item.status === "uploading" && (
-                        <div className="absolute inset-x-0 bottom-0 h-1.5 bg-black/20">
-                          <div
-                            className="h-full bg-[var(--accent)] transition-all"
-                            style={{ width: `${item.progress}%` }}
-                          />
-                        </div>
-                      )}
-                      {item.status === "error" && (
+                        <img
+                          src={item.previewUrl}
+                          alt=""
+                          className={`h-full w-full object-cover transition duration-300 ${
+                            isUploading ? "scale-[1.03] brightness-75" : ""
+                          }`}
+                        />
+
+                        {isUploading && (
+                          <div className="absolute inset-0 flex items-center justify-center overflow-hidden bg-black/35 backdrop-blur-[1px]">
+                            <div className="animate-upload-shimmer pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+                            <div className="relative flex h-10 w-10 items-center justify-center">
+                              {item.status === "pending" || pct >= 92 ? (
+                                <Loader2 className="h-6 w-6 animate-spin text-white drop-shadow" />
+                              ) : (
+                                <>
+                                  <svg
+                                    viewBox="0 0 36 36"
+                                    className="h-10 w-10 -rotate-90 drop-shadow"
+                                    aria-hidden="true"
+                                  >
+                                    <circle
+                                      cx="18"
+                                      cy="18"
+                                      r="15"
+                                      fill="none"
+                                      stroke="rgba(255,255,255,0.28)"
+                                      strokeWidth="3"
+                                    />
+                                    <circle
+                                      cx="18"
+                                      cy="18"
+                                      r="15"
+                                      fill="none"
+                                      stroke="#4ADE80"
+                                      strokeWidth="3"
+                                      strokeLinecap="round"
+                                      strokeDasharray={ringCircumference}
+                                      strokeDashoffset={strokeOffset}
+                                      className="transition-[stroke-dashoffset] duration-200 ease-out"
+                                    />
+                                  </svg>
+                                  <span className="absolute text-[10px] font-semibold tabular-nums text-white">
+                                    {pct}%
+                                  </span>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        )}
+
+                        {item.status === "done" && (
+                          <span
+                            aria-label="Uploaded"
+                            className="animate-check-pop absolute bottom-1 left-1 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-[var(--accent)] text-white shadow"
+                          >
+                            <Check className="h-2.5 w-2.5 stroke-[3]" />
+                          </span>
+                        )}
+
                         <button
                           type="button"
-                          onClick={() => void uploadSingle(item)}
-                          title={item.error || "Retry upload"}
-                          className="absolute inset-0 flex items-center justify-center bg-black/50 text-white"
+                          aria-label="Remove photo"
+                          onClick={() => removeItem(item.id)}
+                          className="absolute right-1 top-1 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--ink)]/85 text-white hover:bg-[var(--ink)]"
                         >
-                          <RefreshCw className="h-4 w-4" />
+                          <X className="h-3 w-3" />
                         </button>
-                      )}
-                    </div>
-                  ))}
+
+                        {item.status === "error" && (
+                          <button
+                            type="button"
+                            onClick={() => void uploadSingle(item)}
+                            title={item.error || "Retry upload"}
+                            className="absolute inset-0 flex items-center justify-center bg-black/55 text-white"
+                          >
+                            <RefreshCw className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
                   {extraThumbCount > 0 && (
                     <div className="flex h-[74px] w-[74px] shrink-0 items-center justify-center rounded-[10px] border border-[var(--border)] bg-[var(--bg)] text-[14px] font-medium text-[var(--ink)]">
                       +{extraThumbCount}
@@ -882,7 +1066,15 @@ export function CreatePostPanel() {
             mobileTab === "edit" ? "hidden md:flex" : "flex flex-1"
           }`}
         >
-          <h3 className="mb-4 shrink-0 text-[18px] font-semibold text-[var(--ink)]">Preview</h3>
+          <div className="mb-4 flex shrink-0 items-center justify-between gap-2">
+            <h3 className="text-[18px] font-semibold text-[var(--ink)]">Preview</h3>
+            {uploadingCount > 0 && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-[12px] font-medium text-[var(--accent)]">
+                <Loader2 className="h-3 w-3 animate-spin" />
+                {allProcessingServer ? "Processing..." : `Uploading ${overallProgress}%`}
+              </span>
+            )}
+          </div>
           <div className="shrink-0 overflow-hidden rounded-[14px] border border-[var(--border)] bg-white">
             <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-4">
               <div className="flex min-w-0 items-center gap-3">
