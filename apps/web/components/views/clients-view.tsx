@@ -7,6 +7,7 @@ import {
   Archive,
   Download,
   Eye,
+  Loader2,
   Pencil,
   RefreshCw,
   Search,
@@ -207,7 +208,26 @@ export function ClientsView() {
           </button>
         </div>
       ) : pagesQuery.isLoading ? (
-        <div className="surface-card h-[240px] animate-pulse bg-white/60" />
+        <div className="surface-card overflow-hidden">
+          <div className="flex items-center gap-2 border-b border-[var(--border)] px-5 py-3 text-[13px] text-[var(--muted)]">
+            <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" />
+            <span>Loading pages...</span>
+          </div>
+          <ul className="divide-y divide-[var(--border)]">
+            {[1, 2, 3].map((i) => (
+              <li key={i} className="flex items-center justify-between gap-4 px-5 py-4">
+                <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                  <div className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-[#E4E1D8]" />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="h-4 w-40 animate-pulse rounded bg-[#E4E1D8]" />
+                    <div className="h-3 w-56 max-w-full animate-pulse rounded bg-[#ECE9E1]" />
+                  </div>
+                </div>
+                <div className="h-8 w-8 shrink-0 animate-pulse rounded-[8px] bg-[#ECE9E1]" />
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : pages.length === 0 ? (
         <div className="surface-card flex flex-col items-center gap-3 p-10 text-center">
           <p className="text-[14px] text-[var(--muted)]">
@@ -221,6 +241,11 @@ export function ClientsView() {
         </div>
       ) : (
         <div className="surface-card overflow-hidden">
+          {(pagesQuery.isFetching || syncing) && (
+            <div className="h-0.5 w-full overflow-hidden bg-[var(--accent-soft)]">
+              <div className="h-full w-1/2 animate-pulse rounded-full bg-[var(--accent)]" />
+            </div>
+          )}
           <ul className="divide-y divide-[var(--border)]">
             {pages.map((page) => (
               <li
