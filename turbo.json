@@ -3,7 +3,29 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+      "outputs": [".next/**", "!.next/cache/**", "dist/**", "prisma/generated/**"],
+      "passThroughEnv": [
+        "APP_URL",
+        "DATABASE_URL",
+        "DATABASE_URL_POOLED",
+        "DIRECT_URL",
+        "META_APP_ID",
+        "META_APP_SECRET",
+        "META_REDIRECT_URI",
+        "META_GRAPH_VERSION",
+        "OWNER_META_USER_ID",
+        "SESSION_SECRET",
+        "TOKEN_ENCRYPTION_KEY",
+        "BLOB_READ_WRITE_TOKEN",
+        "CLOUDINARY_CLOUD_NAME",
+        "CLOUDINARY_API_KEY",
+        "CLOUDINARY_API_SECRET",
+        "ENABLE_GRAPH_PUBLISH",
+        "QSTASH_URL",
+        "QSTASH_TOKEN",
+        "QSTASH_CURRENT_SIGNING_KEY",
+        "QSTASH_NEXT_SIGNING_KEY"
+      ]
     },
     "dev": {
       "cache": false,
