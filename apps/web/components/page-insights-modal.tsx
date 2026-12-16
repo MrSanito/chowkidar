@@ -142,21 +142,21 @@ export function PageInsightsModal() {
         startedOnBackdropRef.current = false;
       }}
     >
-      <div className="flex h-full w-full flex-col overflow-hidden bg-[var(--bg)] shadow-2xl sm:h-[min(840px,calc(100vh-2rem))] sm:max-w-[920px] sm:rounded-[20px] sm:border sm:border-[var(--border)]">
+      <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--bg)] shadow-2xl sm:h-[min(840px,calc(100vh-2rem))] sm:max-w-[960px] sm:rounded-[20px] sm:border sm:border-[var(--border)]">
         {/* Header */}
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-white px-5 py-4">
-          <div className="flex min-w-0 items-center gap-3">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border)] bg-white px-4 py-3 sm:gap-3 sm:px-5 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <PageAvatar
               name={data?.page.name ?? "P"}
               avatarUrl={data?.page.avatarUrl}
-              sizeClass="h-11 w-11"
-              textClass="text-[16px]"
+              sizeClass="h-10 w-10 sm:h-11 sm:w-11"
+              textClass="text-[15px] sm:text-[16px]"
             />
             <div className="min-w-0">
-              <h2 className="truncate text-[18px] font-semibold text-[var(--ink)]">
+              <h2 className="truncate text-[16px] font-semibold text-[var(--ink)] sm:text-[18px]">
                 {data?.page.name ?? "Loading Page..."}
               </h2>
-              <p className="truncate text-[12px] text-[var(--muted)]">
+              <p className="truncate text-[11px] text-[var(--muted)] sm:text-[12px]">
                 {data?.page.category ? `${data.page.category} · ` : ""}
                 {data?.page.igUsername ? `IG @${data.page.igUsername} · ` : ""}
                 Live from Meta API (not stored)
@@ -164,7 +164,7 @@ export function PageInsightsModal() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {data?.page.link && (
               <a
                 href={data.page.link}
@@ -225,7 +225,7 @@ export function PageInsightsModal() {
         )}
 
         {/* Body */}
-        <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-6">
           {liveQuery.isLoading ? (
             <div className="space-y-4">
               <div className="flex items-center gap-2.5 text-[13px] text-[var(--muted)]">
@@ -308,8 +308,8 @@ export function PageInsightsModal() {
                 </div>
               )}
 
-              {/* Tabs */}
-              <div className="flex gap-1.5 border-b border-[var(--border)]">
+              {/* Tabs (scrollable on narrow mobile) */}
+              <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto border-b border-[var(--border)] px-4 sm:mx-0 sm:px-0">
                 {(
                   [
                     {

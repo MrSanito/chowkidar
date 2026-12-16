@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
@@ -14,6 +14,13 @@ export const metadata: Metadata = {
   description: "Track daily client photo uploads and publish to Facebook Pages & Instagram.",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#F6F5F1",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -21,7 +28,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={inter.variable}>
-      <body className="min-h-screen bg-[var(--bg)] text-[var(--ink)] antialiased">
+      <body className="min-h-screen overflow-x-hidden bg-[var(--bg)] text-[var(--ink)] antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>

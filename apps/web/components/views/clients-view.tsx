@@ -146,11 +146,13 @@ export function ClientsView() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div>
-          <h1 className="text-[28px] font-semibold tracking-tight text-[var(--ink)]">Pages</h1>
-          <p className="mt-0.5 text-[14px] text-[var(--muted)]">
-            Connected Facebook Pages (synced from your login)
+          <h1 className="text-[24px] font-semibold tracking-tight text-[var(--ink)] sm:text-[28px]">
+            Pages
+          </h1>
+          <p className="mt-0.5 text-[13px] text-[var(--muted)] sm:text-[14px]">
+            Connected Facebook Pages (click any page for live history &amp; insights)
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -158,19 +160,19 @@ export function ClientsView() {
             type="button"
             disabled={syncing}
             onClick={() => void handleSync()}
-            className="btn-secondary"
+            className="btn-secondary flex-1 sm:flex-none"
           >
             <RefreshCw className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`} />
             {syncing ? "Syncing..." : "Sync Pages"}
           </button>
-          <a href="/api/auth/facebook" className="btn-primary">
+          <a href="/api/auth/facebook" className="btn-primary flex-1 sm:flex-none">
             Reconnect
           </a>
         </div>
       </header>
 
-      <div className="flex flex-wrap gap-3">
-        <div className="relative min-w-[220px] flex-1">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
+        <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
           <input
             type="search"
@@ -180,24 +182,26 @@ export function ClientsView() {
             className="field-input pl-10"
           />
         </div>
-        <select
-          aria-label="Filter status"
-          value={status}
-          onChange={(e) => setStatus(e.target.value as "active" | "archived")}
-          className="field-input w-auto min-w-[130px]"
-        >
-          <option value="active">Active</option>
-          <option value="archived">Archived</option>
-        </select>
-        <select
-          aria-label="Sort pages"
-          value={sort}
-          onChange={(e) => setSort(e.target.value as "name" | "lastUpload")}
-          className="field-input w-auto min-w-[150px]"
-        >
-          <option value="name">Sort: Name</option>
-          <option value="lastUpload">Sort: Last upload</option>
-        </select>
+        <div className="grid grid-cols-2 gap-2.5 sm:flex sm:gap-3">
+          <select
+            aria-label="Filter status"
+            value={status}
+            onChange={(e) => setStatus(e.target.value as "active" | "archived")}
+            className="field-input w-full min-w-0 sm:w-auto sm:min-w-[130px]"
+          >
+            <option value="active">Active</option>
+            <option value="archived">Archived</option>
+          </select>
+          <select
+            aria-label="Sort pages"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as "name" | "lastUpload")}
+            className="field-input w-full min-w-0 sm:w-auto sm:min-w-[155px]"
+          >
+            <option value="name">Sort: Name</option>
+            <option value="lastUpload">Sort: Last upload</option>
+          </select>
+        </div>
       </div>
 
       {pagesQuery.isError ? (

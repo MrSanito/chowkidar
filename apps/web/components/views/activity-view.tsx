@@ -128,7 +128,9 @@ export function ActivityView() {
   return (
     <div className="space-y-6">
       <header className="flex items-center justify-between gap-4">
-        <h1 className="text-[28px] font-semibold tracking-tight text-[var(--ink)]">Activity</h1>
+        <h1 className="text-[24px] font-semibold tracking-tight text-[var(--ink)] sm:text-[28px]">
+          Activity
+        </h1>
         <button
           type="button"
           onClick={() => openComposer({ defaultShareInstagram, defaultShareStory })}
@@ -139,12 +141,12 @@ export function ActivityView() {
         </button>
       </header>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="grid grid-cols-2 gap-2.5 sm:flex sm:gap-3">
         <select
           aria-label="Filter by page"
           value={pageFilter}
           onChange={(e) => setPageFilter(e.target.value)}
-          className="field-input w-auto min-w-[180px]"
+          className="field-input w-full min-w-0 sm:w-auto sm:min-w-[180px]"
         >
           <option value="">Sab pages</option>
           {(pagesQuery.data?.pages ?? []).map((p) => (
@@ -158,7 +160,7 @@ export function ActivityView() {
           aria-label="Filter by date range"
           value={days}
           onChange={(e) => setDays(e.target.value)}
-          className="field-input w-auto min-w-[160px]"
+          className="field-input w-full min-w-0 sm:w-auto sm:min-w-[160px]"
         >
           <option value="1">Today</option>
           <option value="7">Last 7 days</option>
@@ -231,93 +233,144 @@ export function ActivityView() {
                             {formatTimeKolkata(entry.createdAt)}
                           </div>
 
-                          <div className="surface-card flex flex-1 items-center justify-between gap-4 px-5 py-4 transition hover:border-[var(--border-strong)]">
-                            <div className="min-w-0 flex-1">
-                              <p className="text-[15px] text-[var(--ink)]">
-                                <Link href={`/posts/${entry.id}`} className="font-semibold hover:underline">
-                                  {entry.photoCount} photos
-                                </Link>{" "}
-                                uploaded for{" "}
-                                <button
-                                  type="button"
-                                  onClick={() => openPageModal(entry.pageId)}
-                                  className="font-semibold hover:text-[var(--accent)] hover:underline"
-                                >
-                                  {entry.pageName}
-                                </button>
-                              </p>
-                              <Link href={`/posts/${entry.id}`} className="block">
-                                {entry.caption && (
-                                  <p className="mt-1 truncate text-[13px] text-[var(--muted)]">
-                                    {entry.caption}
-                                  </p>
-                                )}
-                                {entry.album && (
-                                  <p className="mt-0.5 text-[12px] text-[var(--muted)]">
-                                    Album: {entry.album}
-                                  </p>
-                                )}
-                              </Link>
-                            </div>
+                          <div className="surface-card flex flex-1 flex-col gap-3 px-4 py-3.5 transition hover:border-[var(--border-strong)] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-4">
+                            <div className="flex min-w-0 flex-1 items-start justify-between gap-2 sm:items-center">
+                              <div className="min-w-0 flex-1">
+                                <p className="text-[14px] text-[var(--ink)] sm:text-[15px]">
+                                  <Link href={`/posts/${entry.id}`} className="font-semibold hover:underline">
+                                    {entry.photoCount} photos
+                                  </Link>{" "}
+                                  uploaded for{" "}
+                                  <button
+                                    type="button"
+                                    onClick={() => openPageModal(entry.pageId)}
+                                    className="font-semibold hover:text-[var(--accent)] hover:underline"
+                                  >
+                                    {entry.pageName}
+                                  </button>
+                                </p>
+                                <Link href={`/posts/${entry.id}`} className="block">
+                                  {entry.caption && (
+                                    <p className="mt-1 truncate text-[13px] text-[var(--muted)]">
+                                      {entry.caption}
+                                    </p>
+                                  )}
+                                  {entry.album && (
+                                    <p className="mt-0.5 truncate text-[12px] text-[var(--muted)]">
+                                      Album: {entry.album}
+                                    </p>
+                                  )}
+                                </Link>
+                              </div>
 
-                            <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
-                              {entry.thumbs.map((url, idx) => (
-                                <img
-                                  key={`${entry.id}-t-${idx}`}
-                                  src={url}
-                                  alt=""
-                                  className="h-[46px] w-[46px] shrink-0 rounded-[8px] border border-[var(--border)] object-cover"
+                              <div className="sm:hidden">
+                                <ActionMenu
+                                  ariaLabel={`Actions for ${entry.pageName} batch`}
+                                  items={[
+                                    {
+                                      label: "View details",
+                                      icon: <Eye className="h-4 w-4" />,
+                                      onSelect: () => router.push(`/posts/${entry.id}`),
+                                    },
+                                    {
+                                      label: "Copy caption",
+                                      icon: <Copy className="h-4 w-4" />,
+                                      disabled: !entry.caption,
+                                      disabledReason: "Caption empty hai",
+                                      onSelect: () => {
+                                        void navigator.clipboard.writeText(entry.caption);
+                                        pushToast({ message: "Caption copied" });
+                                      },
+                                    },
+                                    {
+                                      label: fbPosted ? "Re-post to Facebook" : "Post to Facebook",
+                                      icon: <Send className="h-4 w-4" />,
+                                      onSelect: () => void handleShareChannel(entry, "facebook"),
+                                    },
+                                    {
+                                      label: "Share to Instagram",
+                                      icon: <Send className="h-4 w-4" />,
+                                      onSelect: () => void handleShareChannel(entry, "instagram"),
+                                    },
+                                    {
+                                      label: "Share to story",
+                                      icon: <Send className="h-4 w-4" />,
+                                      onSelect: () => void handleShareChannel(entry, "story"),
+                                    },
+                                    {
+                                      label: "Delete batch",
+                                      icon: <Trash2 className="h-4 w-4" />,
+                                      destructive: true,
+                                      separatorBefore: true,
+                                      onSelect: () => setDeleteTarget(entry),
+                                    },
+                                  ]}
                                 />
-                              ))}
-                              {extra > 0 && (
-                                <div className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-[8px] bg-[#EFECE4] text-[13px] font-medium text-[var(--ink)]">
-                                  +{extra}
-                                </div>
-                              )}
+                              </div>
                             </div>
 
-                            <ActionMenu
-                              ariaLabel={`Actions for ${entry.pageName} batch`}
-                              items={[
-                                {
-                                  label: "View details",
-                                  icon: <Eye className="h-4 w-4" />,
-                                  onSelect: () => router.push(`/posts/${entry.id}`),
-                                },
-                                {
-                                  label: "Copy caption",
-                                  icon: <Copy className="h-4 w-4" />,
-                                  disabled: !entry.caption,
-                                  disabledReason: "Caption empty hai",
-                                  onSelect: () => {
-                                    void navigator.clipboard.writeText(entry.caption);
-                                    pushToast({ message: "Caption copied" });
+                            {entry.thumbs.length > 0 && (
+                              <div className="flex shrink-0 items-center gap-1.5">
+                                {entry.thumbs.map((url, idx) => (
+                                  <img
+                                    key={`${entry.id}-t-${idx}`}
+                                    src={url}
+                                    alt=""
+                                    className="h-[44px] w-[44px] shrink-0 rounded-[8px] border border-[var(--border)] object-cover sm:h-[46px] sm:w-[46px]"
+                                  />
+                                ))}
+                                {extra > 0 && (
+                                  <div className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[8px] bg-[#EFECE4] text-[13px] font-medium text-[var(--ink)] sm:h-[46px] sm:w-[46px]">
+                                    +{extra}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+
+                            <div className="hidden sm:block">
+                              <ActionMenu
+                                ariaLabel={`Actions for ${entry.pageName} batch`}
+                                items={[
+                                  {
+                                    label: "View details",
+                                    icon: <Eye className="h-4 w-4" />,
+                                    onSelect: () => router.push(`/posts/${entry.id}`),
                                   },
-                                },
-                                {
-                                  label: fbPosted ? "Re-post to Facebook" : "Post to Facebook",
-                                  icon: <Send className="h-4 w-4" />,
-                                  onSelect: () => void handleShareChannel(entry, "facebook"),
-                                },
-                                {
-                                  label: "Share to Instagram",
-                                  icon: <Send className="h-4 w-4" />,
-                                  onSelect: () => void handleShareChannel(entry, "instagram"),
-                                },
-                                {
-                                  label: "Share to story",
-                                  icon: <Send className="h-4 w-4" />,
-                                  onSelect: () => void handleShareChannel(entry, "story"),
-                                },
-                                {
-                                  label: "Delete batch",
-                                  icon: <Trash2 className="h-4 w-4" />,
-                                  destructive: true,
-                                  separatorBefore: true,
-                                  onSelect: () => setDeleteTarget(entry),
-                                },
-                              ]}
-                            />
+                                  {
+                                    label: "Copy caption",
+                                    icon: <Copy className="h-4 w-4" />,
+                                    disabled: !entry.caption,
+                                    disabledReason: "Caption empty hai",
+                                    onSelect: () => {
+                                      void navigator.clipboard.writeText(entry.caption);
+                                      pushToast({ message: "Caption copied" });
+                                    },
+                                  },
+                                  {
+                                    label: fbPosted ? "Re-post to Facebook" : "Post to Facebook",
+                                    icon: <Send className="h-4 w-4" />,
+                                    onSelect: () => void handleShareChannel(entry, "facebook"),
+                                  },
+                                  {
+                                    label: "Share to Instagram",
+                                    icon: <Send className="h-4 w-4" />,
+                                    onSelect: () => void handleShareChannel(entry, "instagram"),
+                                  },
+                                  {
+                                    label: "Share to story",
+                                    icon: <Send className="h-4 w-4" />,
+                                    onSelect: () => void handleShareChannel(entry, "story"),
+                                  },
+                                  {
+                                    label: "Delete batch",
+                                    icon: <Trash2 className="h-4 w-4" />,
+                                    destructive: true,
+                                    separatorBefore: true,
+                                    onSelect: () => setDeleteTarget(entry),
+                                  },
+                                ]}
+                              />
+                            </div>
                           </div>
                         </article>
                       );

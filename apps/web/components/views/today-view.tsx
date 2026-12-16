@@ -158,9 +158,9 @@ export function TodayView() {
   return (
     <div className="space-y-6">
       <header className="flex items-end justify-between gap-4">
-        <div>
-          <p className="text-[14px] text-[var(--muted)]">{formatLongDate()}</p>
-          <h1 className="mt-0.5 text-[28px] font-semibold tracking-tight text-[var(--ink)]">
+        <div className="min-w-0">
+          <p className="text-[13px] text-[var(--muted)] sm:text-[14px]">{formatLongDate()}</p>
+          <h1 className="mt-0.5 text-[24px] font-semibold tracking-tight text-[var(--ink)] sm:text-[28px]">
             Aaj ka kaam
           </h1>
         </div>

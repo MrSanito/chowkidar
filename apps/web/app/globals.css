@@ -39,6 +39,18 @@ body {
   color: var(--ink);
   font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Put reusable component classes in @layer components so Tailwind utilities (md:hidden, w-auto, etc.) override them properly */
@@ -55,11 +67,14 @@ body {
     color: #ffffff;
     font-size: 14px;
     font-weight: 500;
-    transition: background-color 150ms ease, opacity 150ms ease;
+    transition: background-color 150ms ease, opacity 150ms ease, transform 100ms ease;
     cursor: pointer;
   }
   .btn-primary:hover:not(:disabled) {
     background-color: var(--accent-hover);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: scale(0.99);
   }
   .btn-primary:focus-visible {
     outline: 2px solid var(--accent);
@@ -83,12 +98,15 @@ body {
     border: 1px solid var(--border);
     font-size: 14px;
     font-weight: 500;
-    transition: background-color 150ms ease, border-color 150ms ease;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 100ms ease;
     cursor: pointer;
   }
   .btn-secondary:hover:not(:disabled) {
     background-color: #faf9f6;
     border-color: var(--border-strong);
+  }
+  .btn-secondary:active:not(:disabled) {
+    transform: scale(0.99);
   }
   .btn-secondary:focus-visible {
     outline: 2px solid var(--accent);
@@ -167,4 +185,31 @@ body {
     border-color: var(--accent);
     box-shadow: 0 0 0 2px rgba(31, 95, 74, 0.16);
   }
+}
+
+/* Subtle thin scrollbars for desktop */
+@media (min-width: 768px) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #d5d1c6;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #b9b4a7;
+  }
+}
+
+/* Hide scrollbars on horizontal chip/tab strips on mobile */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

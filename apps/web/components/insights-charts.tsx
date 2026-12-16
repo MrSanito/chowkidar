@@ -60,6 +60,15 @@ export function InsightsCharts({
   totalShares,
 }: InsightsChartsProps) {
   const totalEngagement = totalReactions + totalComments + totalShares;
+  const [isNarrow, setIsNarrow] = React.useState(false);
+
+  React.useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const sync = () => setIsNarrow(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   // Chronological trend (oldest -> newest)
   const trendData = React.useMemo(() => {
@@ -281,8 +290,8 @@ export function InsightsCharts({
                 <YAxis
                   type="category"
                   dataKey="name"
-                  width={120}
-                  tick={{ fontSize: 11, fill: "#1B1B18" }}
+                  width={isNarrow ? 88 : 132}
+                  tick={{ fontSize: isNarrow ? 10 : 11, fill: "#1B1B18" }}
                   axisLine={false}
                   tickLine={false}
                 />

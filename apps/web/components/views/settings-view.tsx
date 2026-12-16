@@ -106,7 +106,9 @@ export function SettingsView() {
   return (
     <div className="space-y-6">
       <header className="flex items-center justify-between gap-4">
-        <h1 className="text-[28px] font-semibold tracking-tight text-[var(--ink)]">Settings</h1>
+        <h1 className="text-[24px] font-semibold tracking-tight text-[var(--ink)] sm:text-[28px]">
+          Settings
+        </h1>
         <form action="/api/auth/logout" method="POST">
           <button type="submit" className="btn-ghost text-[var(--muted)]">
             <LogOut className="h-4 w-4" />
@@ -116,7 +118,7 @@ export function SettingsView() {
       </header>
 
       {/* Upload Schedule (stored in browser localStorage as requested) */}
-      <section className="surface-card p-6">
+      <section className="surface-card p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 className="text-[18px] font-semibold text-[var(--ink)]">Upload schedule</h2>
@@ -157,14 +159,14 @@ export function SettingsView() {
         <p className="mt-3 text-[13px] text-[var(--muted)]">{uploadDays.length} din / week</p>
 
         {/* Reminder row */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-5">
+        <div className="mt-5 flex flex-col gap-3 border-t border-[var(--border)] pt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div>
             <div className="text-[15px] font-medium text-[var(--ink)]">Reminder</div>
             <div className="text-[13px] text-[var(--muted)]">
-              Upload day pe, agar koi client baaki ho
+              Upload day pe, agar koi page baaki ho
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-3 sm:justify-end">
             <input
               type="time"
               aria-label="Reminder time"
@@ -210,21 +212,21 @@ export function SettingsView() {
       </section>
 
       {/* Facebook Page and Instagram (matches screenshot 4) */}
-      <section className="surface-card p-6">
+      <section className="surface-card p-4 sm:p-6">
         <h2 className="text-[18px] font-semibold text-[var(--ink)]">
           Facebook Page and Instagram
         </h2>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
+        <div className="mt-5 flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div className="flex min-w-0 items-center gap-3.5">
             <PageAvatar
               name={activePage?.name ?? "F"}
               avatarUrl={activePage?.avatarUrl}
               sizeClass="h-12 w-12"
               textClass="text-[17px]"
             />
-            <div>
-              <div className="text-[15px] font-semibold text-[var(--ink)]">
+            <div className="min-w-0">
+              <div className="truncate text-[15px] font-semibold text-[var(--ink)]">
                 {activePage ? activePage.name : "No Facebook Page connected"}
               </div>
               <div className="text-[13px] text-[var(--muted)]">
@@ -237,7 +239,7 @@ export function SettingsView() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center justify-end gap-2">
             <a href="/api/auth/facebook" className="btn-secondary">
               Reconnect
             </a>
@@ -335,7 +337,7 @@ export function SettingsView() {
           <p className="mt-2 text-[12px] text-[var(--muted)]">
             Live example:{" "}
             <span className="font-medium text-[var(--ink)]">
-              {renderCaptionTemplate(captionTemplate, "Sharma Studio")}
+              {renderCaptionTemplate(captionTemplate, activePage?.name ?? "Your Page")}
             </span>
           </p>
         </div>

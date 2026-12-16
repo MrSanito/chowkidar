@@ -416,7 +416,7 @@ export function CreatePostPanel() {
       }}
     >
       <div
-        className="flex h-full w-full flex-col overflow-hidden bg-[var(--bg)] shadow-2xl sm:h-[min(820px,calc(100vh-2rem))] sm:max-w-[1060px] sm:rounded-[20px] sm:border sm:border-[var(--border)] md:grid md:grid-cols-[440px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]"
+        className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--bg)] shadow-2xl sm:h-[min(820px,calc(100vh-2rem))] sm:max-w-[1060px] sm:rounded-[20px] sm:border sm:border-[var(--border)] md:grid md:grid-cols-[440px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]"
         onDragOver={(e) => {
           e.preventDefault();
           setIsDragging(true);
@@ -841,7 +841,7 @@ export function CreatePostPanel() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 border-t border-[var(--border)] bg-white px-5 py-3.5">
+          <div className="flex shrink-0 items-center gap-3 border-t border-[var(--border)] bg-white px-4 pb-[calc(0.875rem+env(safe-area-inset-bottom))] pt-3 sm:px-5 sm:pb-3.5 sm:pt-3.5">
             <button
               type="button"
               onClick={() => setShowSchedulePicker((v) => !v)}

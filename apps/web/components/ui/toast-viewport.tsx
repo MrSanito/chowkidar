@@ -11,7 +11,7 @@ export function ToastViewport() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed bottom-20 left-1/2 z-[60] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 flex-col gap-2 md:bottom-6 md:left-auto md:right-6 md:translate-x-0"
+      className="pointer-events-none fixed bottom-[calc(8.75rem+env(safe-area-inset-bottom))] left-1/2 z-[60] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 flex-col gap-2 md:bottom-6 md:left-auto md:right-6 md:translate-x-0"
     >
       {toasts.map((toast) => (
         <div
@@ -22,7 +22,7 @@ export function ToastViewport() {
               : "border-[var(--border)] bg-[var(--ink)] text-white"
           }`}
         >
-          <span className="flex-1">{toast.message}</span>
+          <span className="min-w-0 flex-1 break-words">{toast.message}</span>
           {toast.onUndo && (
             <button
               type="button"
@@ -30,7 +30,7 @@ export function ToastViewport() {
                 await toast.onUndo?.();
                 dismiss(toast.id);
               }}
-              className="rounded-[8px] bg-white/15 px-2.5 py-1 text-[13px] font-medium text-white hover:bg-white/25"
+              className="shrink-0 rounded-[8px] bg-white/15 px-2.5 py-1 text-[13px] font-medium text-white hover:bg-white/25"
             >
               {toast.undoLabel ?? "Undo"}
             </button>
@@ -39,7 +39,7 @@ export function ToastViewport() {
             type="button"
             aria-label="Dismiss notification"
             onClick={() => dismiss(toast.id)}
-            className="opacity-70 hover:opacity-100"
+            className="shrink-0 opacity-70 hover:opacity-100"
           >
             <X className="h-4 w-4" />
           </button>
