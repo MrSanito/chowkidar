@@ -6,6 +6,7 @@ import {
   CalendarClock,
   ChevronRight,
   ImagePlus,
+  Loader2,
   MapPin,
   MoreHorizontal,
   Plus,
@@ -854,15 +855,23 @@ export function CreatePostPanel() {
               onClick={handleSubmit}
               className="btn-primary flex-1"
             >
-              {isSubmitting
-                ? "Saving..."
-                : uploadingCount > 0
-                  ? `Uploading ${doneCount}/${items.length}...`
-                  : saveOnly
-                    ? "Save batch"
-                    : scheduledAt
-                      ? "Schedule post"
-                      : "Post"}
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Saving...
+                </>
+              ) : uploadingCount > 0 ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Uploading {doneCount}/{items.length}...
+                </>
+              ) : saveOnly ? (
+                "Save batch"
+              ) : scheduledAt ? (
+                "Schedule post"
+              ) : (
+                "Post"
+              )}
             </button>
           </div>
         </div>

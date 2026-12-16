@@ -2,9 +2,9 @@ import path from "node:path";
 import { config } from "dotenv";
 import { defineConfig } from "prisma/config";
 
-// Load root .env and .env.local so Prisma CLI finds DIRECT_URL
+// Precedence: explicit shell env vars > .env.local > .env
+config({ path: path.resolve(process.cwd(), "../../.env.local") });
 config({ path: path.resolve(process.cwd(), "../../.env") });
-config({ path: path.resolve(process.cwd(), "../../.env.local"), override: true });
 
 export default defineConfig({
   schema: "prisma/schema.prisma",

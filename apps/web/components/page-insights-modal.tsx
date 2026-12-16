@@ -9,12 +9,14 @@ import {
   CalendarClock,
   ExternalLink,
   Heart,
+  Loader2,
   MessageCircle,
   Plus,
   RefreshCw,
   Share2,
   X,
 } from "lucide-react";
+import { InsightsCharts } from "@/components/insights-charts";
 import { PageAvatar } from "@/components/ui/page-avatar";
 import { formatShortDate, formatTimeKolkata } from "@/lib/dates";
 import { useComposerStore } from "@/store/composer-store";
@@ -123,13 +125,6 @@ export function PageInsightsModal() {
   if (!pageId) return null;
 
   const data = liveQuery.data;
-  const topPosts = [...(data?.publishedPosts ?? [])]
-    .sort((a, b) => b.reactions + b.comments + b.shares - (a.reactions + a.comments + a.shares))
-    .slice(0, 5);
-  const maxEng = Math.max(
-    1,
-    ...topPosts.map((p) => p.reactions + p.comments + p.shares)
-  );
 
   return (
     <div
@@ -191,7 +186,9 @@ export function PageInsightsModal() {
               <RefreshCw
                 className={`h-3.5 w-3.5 ${liveQuery.isFetching ? "animate-spin" : ""}`}
               />
-              <span className="hidden sm:inline">Refresh</span>
+              <span className="hidden sm:inline">
+                {liveQuery.isFetching ? "Loading..." : "Refresh"}
+              </span>
             </button>
             <button
               type="button"
@@ -220,16 +217,32 @@ export function PageInsightsModal() {
           </div>
         </div>
 
+        {/* Subtle top loading bar during refetch */}
+        {liveQuery.isFetching && !liveQuery.isLoading && (
+          <div className="h-0.5 w-full shrink-0 overflow-hidden bg-[var(--accent-soft)]">
+            <div className="h-full w-1/2 animate-pulse rounded-full bg-[var(--accent)]" />
+          </div>
+        )}
+
         {/* Body */}
         <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
           {liveQuery.isLoading ? (
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {[1, 2, 3, 4].map((i) => (
-                  <div key={i} className="surface-card h-[84px] animate-pulse bg-white/70" />
+              <div className="flex items-center gap-2.5 text-[13px] text-[var(--muted)]">
+                <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" />
+                <span>Fetching live posts &amp; insights from Meta API...</span>
+              </div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <div key={i} className="surface-card h-[80px] animate-pulse bg-white/75" />
                 ))}
               </div>
-              <div className="surface-card h-[240px] animate-pulse bg-white/70" />
+              <div className="flex gap-4 border-b border-[var(--border)] pb-3">
+                <div className="h-4 w-36 animate-pulse rounded bg-[#E4E1D8]" />
+                <div className="h-4 w-28 animate-pulse rounded bg-[#E4E1D8]" />
+                <div className="h-4 w-20 animate-pulse rounded bg-[#E4E1D8]" />
+              </div>
+              <div className="surface-card h-[240px] animate-pulse bg-white/75" />
             </div>
           ) : liveQuery.isError || !data ? (
             <div className="surface-card flex flex-col items-center gap-3 p-10 text-center">
@@ -547,40 +560,13 @@ export function PageInsightsModal() {
                     </div>
                   )}
 
-                  {/* Top-performing posts breakdown */}
-                  <section className="surface-card p-5">
-                    <h3 className="mb-4 text-[14px] font-semibold text-[var(--ink)]">
-                      Top Performing Posts (Recent)
-                    </h3>
-                    {topPosts.length === 0 ? (
-                      <p className="text-[13px] text-[var(--muted)]">No post data available.</p>
-                    ) : (
-                      <ul className="space-y-3.5">
-                        {topPosts.map((p) => {
-                          const total = p.reactions + p.comments + p.shares;
-                          const pct = Math.round((total / maxEng) * 100);
-                          return (
-                            <li key={p.id} className="space-y-1.5">
-                              <div className="flex items-baseline justify-between gap-3 text-[13px]">
-                                <span className="truncate text-[var(--ink)]">
-                                  {p.message || "(Media post)"}
-                                </span>
-                                <span className="shrink-0 font-semibold text-[var(--ink)]">
-                                  {total}
-                                </span>
-                              </div>
-                              <div className="h-2 w-full overflow-hidden rounded-full bg-[#E9E6DD]">
-                                <div
-                                  className="h-full rounded-full bg-[var(--accent)]"
-                                  style={{ width: `${pct}%` }}
-                                />
-                              </div>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
-                  </section>
+                  {/* Recharts interactive graphs */}
+                  <InsightsCharts
+                    posts={data.publishedPosts}
+                    totalReactions={data.metrics.totalReactions}
+                    totalComments={data.metrics.totalComments}
+                    totalShares={data.metrics.totalShares}
+                  />
                 </div>
               )}
             </div>

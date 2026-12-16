@@ -100,7 +100,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="border-t border-[var(--border)] p-3">
           {/* Auth Profile / Reconnect / Logout */}
-          {user && (
+          {meQuery.isLoading ? (
+            <div className="h-[88px] animate-pulse rounded-[12px] border border-[var(--border)] bg-[var(--bg)]/70" />
+          ) : user ? (
             <div className="rounded-[12px] border border-[var(--border)] bg-[var(--bg)]/70 p-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[12px] font-semibold text-white">
@@ -139,7 +141,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </form>
               </div>
             </div>
-          )}
+          ) : null}
         </div>
       </aside>
 
